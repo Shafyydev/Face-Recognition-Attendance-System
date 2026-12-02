@@ -1199,6 +1199,19 @@
             #bg-canvas, .orb, .header-right, .video-container, .toasts, .scan-line, .corner { display: none !important; }
             body { background: #fff; color: #111; }
             .card, .stat-card, .header { background: #fff; border-color: #ddd; color: #111; }
+            body.printing-analytics > *:not(#analytics-print-preview) { display: none !important; }
+            body.printing-analytics { background: #ffffff !important; padding: 0 !important; margin: 0 !important; overflow: visible !important; }
+            body.printing-analytics #analytics-print-preview {
+                position: static !important;
+                inset: auto !important;
+                background: #ffffff !important;
+                padding: 0 !important;
+                overflow: visible !important;
+                display: block !important;
+            }
+            body.printing-analytics .analytics-preview-toolbar { display: none !important; }
+            body.printing-analytics .hod-report-sheet { box-shadow: none !important; border-radius: 0 !important; max-width: 100% !important; }
+            body.printing-analytics .hod-report-sheet .card { break-inside: avoid; }
         }
 
 </style>
@@ -2277,6 +2290,37 @@
     display: block;
     color: #94a3b8;
     font-size: 10.5px;
+}
+
+.analytics-print-preview {
+    position: fixed;
+    inset: 0;
+    z-index: 10020;
+    background: #0b1120;
+    display: none;
+    flex-direction: column;
+}
+
+.analytics-print-preview.show {
+    display: flex;
+}
+
+.analytics-preview-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 24px;
+    background: #0f172a;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    flex-shrink: 0;
+}
+
+.analytics-preview-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px;
+    background: #e2e8f0;
 }
 
 @media (max-width: 960px) {
@@ -3782,6 +3826,19 @@
         </div>
 
     </div>
+</div>
+<div class="analytics-print-preview" id="analytics-print-preview">
+    <div class="analytics-preview-toolbar">
+        <button type="button" class="btn btn-secondary" onclick="closeAnalyticsPrintPreview()">
+            <i class="fas fa-arrow-left"></i>
+            Back to Analytics
+        </button>
+        <button type="button" class="btn btn-primary" onclick="triggerAnalyticsPrintDialog()">
+            <i class="fas fa-print"></i>
+            Print / Save PDF
+        </button>
+    </div>
+    <div class="analytics-preview-body" id="analytics-preview-body"></div>
 </div>
 <div class="already-present-backdrop" id="already-present-modal">
     <div class="already-present-modal">
@@ -6200,7 +6257,7 @@ async function exportAnalyticsReport(format = 'xlsx') {
         department: dept,
         format: apiFormat,
     });
-    const url = '/api/analytics/export?' + params.toString();
+    const url = '/api/analytics/export?' + params.toString() + (format === 'print' ? '&fragment=1' : '');
     const baseName = `attendance_analytics_${analyticsState.period}_${analyticsState.data ? analyticsState.data.start_date : refDate}`;
     const filename = `${baseName}.${apiFormat}`;
 
@@ -6209,32 +6266,8 @@ async function exportAnalyticsReport(format = 'xlsx') {
         if (!res.ok) throw new Error('Export failed');
 
         if (format === 'print') {
-            const htmlText = await res.text();
-            const existingFrame = document.getElementById('analytics-print-frame');
-            if (existingFrame) existingFrame.remove();
-
-            const frame = document.createElement('iframe');
-            frame.id = 'analytics-print-frame';
-            frame.style.position = 'fixed';
-            frame.style.right = '0';
-            frame.style.bottom = '0';
-            frame.style.width = '1px';
-            frame.style.height = '1px';
-            frame.style.opacity = '0';
-            frame.style.pointerEvents = 'none';
-            frame.style.border = '0';
-            frame.onload = () => {
-                setTimeout(() => {
-                    try {
-                        frame.contentWindow.focus();
-                        frame.contentWindow.print();
-                    } finally {
-                        setTimeout(() => frame.remove(), 3000);
-                    }
-                }, 150);
-            };
-            frame.srcdoc = htmlText;
-            document.body.appendChild(frame);
+            const fragHtml = await res.text();
+            openAnalyticsPrintPreview(fragHtml);
             return;
         }
 
@@ -6291,8 +6324,34 @@ async function exportAnalyticsReport(format = 'xlsx') {
     }
 }
 
+function openAnalyticsPrintPreview(fragmentHtml) {
+    const preview = document.getElementById('analytics-print-preview');
+    const body = document.getElementById('analytics-preview-body');
+    if (!preview || !body) return;
+    body.innerHTML = fragmentHtml;
+    document.body.classList.add('printing-analytics');
+    preview.classList.add('show');
+}
+
+function closeAnalyticsPrintPreview() {
+    const preview = document.getElementById('analytics-print-preview');
+    const body = document.getElementById('analytics-preview-body');
+    document.body.classList.remove('printing-analytics');
+    if (preview) preview.classList.remove('show');
+    if (body) body.innerHTML = '';
+}
+
+function triggerAnalyticsPrintDialog() {
+    window.print();
+}
+
 document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
+        const preview = document.getElementById('analytics-print-preview');
+        if (preview && preview.classList.contains('show')) {
+            closeAnalyticsPrintPreview();
+            return;
+        }
         const analyticsModal = document.getElementById('analytics-modal');
         if (analyticsModal && analyticsModal.classList.contains('show')) {
             closeAnalyticsModal();

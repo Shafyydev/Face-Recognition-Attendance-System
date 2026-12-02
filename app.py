@@ -884,7 +884,8 @@ def export_analytics_csv():
             headers={'Content-Disposition': f'attachment; filename={base_name}.xlsx'},
         )
     if fmt == 'html':
-        html_text = build_analytics_html(data, college_name=college_name)
+        is_fragment = request.args.get('fragment', '0') in ('1', 'true')
+        html_text = build_analytics_html(data, college_name=college_name, fragment=is_fragment)
         return Response(
             html_text,
             mimetype='text/html; charset=utf-8',
