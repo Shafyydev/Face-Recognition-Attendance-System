@@ -3696,10 +3696,6 @@
                             <i class="fas fa-file-code" style="color:#38bdf8;font-size:15px;"></i>
                             <div><strong>Visual HTML Report (.html)</strong><small>Shareable offline report with charts</small></div>
                         </button>
-                        <button type="button" class="analytics-export-item" onclick="exportAnalyticsReport('csv')">
-                            <i class="fas fa-file-csv" style="color:#cbd5e1;font-size:15px;"></i>
-                            <div><strong>CSV Data (.csv)</strong><small>Clean tabular student summary</small></div>
-                        </button>
                     </div>
                 </div>
             </div>
@@ -6300,15 +6296,14 @@ async function exportAnalyticsReport(format = 'xlsx') {
         if (window.pywebview && window.pywebview.api && window.pywebview.api.save_file) {
             const result = await window.pywebview.api.save_file(filename, text, false);
             if (result && result.success) {
-                toast('Exported ✓', `${format.toUpperCase()} report saved`, false);
+                toast('Exported ✓', 'HTML report saved', false);
             } else if (result && !result.cancelled) {
                 toast('Error', result.message || 'Export failed', true);
             }
             return;
         }
 
-        const mime = format === 'html' ? 'text/html;charset=utf-8;' : 'text/csv;charset=utf-8;';
-        const blob = new Blob([text], { type: mime });
+        const blob = new Blob([text], { type: 'text/html;charset=utf-8;' });
         const blobUrl = URL.createObjectURL(blob);
         const link = document.createElement('a');
         link.href = blobUrl;
@@ -6317,7 +6312,7 @@ async function exportAnalyticsReport(format = 'xlsx') {
         link.click();
         link.remove();
         URL.revokeObjectURL(blobUrl);
-        toast('Exported ✓', `${format.toUpperCase()} report downloaded`, false);
+        toast('Exported ✓', 'HTML report downloaded', false);
     } catch (err) {
         console.error('Analytics export error:', err);
         toast('Error', 'Could not export analytics report', true);
