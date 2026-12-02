@@ -28,6 +28,7 @@ import cv2
 import numpy as np
 from datetime import datetime, timedelta, date
 from face_utils.attendance_marker import AttendanceMarker
+from analytics_service import get_analytics_data, build_analytics_csv, build_analytics_xlsx, build_analytics_html
 import time
 import threading
 import multiprocessing
@@ -841,6 +842,61 @@ def get_stats():
         return jsonify({'total': total, 'present': present, 'late': late, 'absent': absent, 'percent': percent})
     finally:
         session.close()
+
+
+@app.route('/api/analytics')
+@cached(ttl=5)
+def get_analytics():
+    period = request.args.get('period', 'week')
+    date_str = request.args.get('date')
+    if not date_str:
+        with _selected_attendance_date_lock:
+            date_str = _selected_attendance_date
+    department = request.args.get('department', 'all')
+    data = get_analytics_data(period=period, date_str=date_str, department=department)
+    return jsonify(data)
+
+
+@app.route('/api/analytics/export')
+def export_analytics_csv():
+    period = request.args.get('period', 'week')
+    date_str = request.args.get('date')
+    if not date_str:
+        with _selected_attendance_date_lock:
+            date_str = _selected_attendance_date
+    department = request.args.get('department', 'all')
+    fmt = (request.args.get('format') or 'csv').strip().lower()
+    if fmt not in ('csv', 'xlsx', 'html'):
+        fmt = 'csv'
+
+    data = get_analytics_data(period=period, date_str=date_str, department=department)
+    college_name = os.environ.get(
+        'COLLEGE_NAME',
+        "St.Joseph's College of Arts & Science (Autonomous) - Cuddalore",
+    ).strip() or "St.Joseph's College of Arts & Science (Autonomous) - Cuddalore"
+    base_name = f"attendance_analytics_{data['period']}_{data['start_date']}"
+
+    if fmt == 'xlsx':
+        xlsx_bytes = build_analytics_xlsx(data, college_name=college_name)
+        return Response(
+            xlsx_bytes,
+            mimetype='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            headers={'Content-Disposition': f'attachment; filename={base_name}.xlsx'},
+        )
+    if fmt == 'html':
+        html_text = build_analytics_html(data, college_name=college_name)
+        return Response(
+            html_text,
+            mimetype='text/html; charset=utf-8',
+            headers={'Content-Disposition': f'attachment; filename={base_name}.html'},
+        )
+
+    csv_text = build_analytics_csv(data, college_name=college_name)
+    return Response(
+        csv_text,
+        mimetype='text/csv; charset=utf-8',
+        headers={'Content-Disposition': f'attachment; filename={base_name}.csv'},
+    )
 
 @app.route('/api/clear_today', methods=['POST'])
 @rate_limit("10/minute")

@@ -65,6 +65,7 @@ a = Analysis(
 
         # Application
         'app',
+        'analytics_service',
         'database',
         'database.models',
 
@@ -96,6 +97,8 @@ a = Analysis(
         'pyttsx3.drivers.sapi5',
         'requests',
         'dotenv',
+        'openpyxl',
+        'et_xmlfile',
 
         # Multiprocessing support (required for frozen exe)
         'multiprocessing',

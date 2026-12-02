@@ -97,7 +97,8 @@ def main():
         print("[WARNING] Server did not respond within 15s, attempting to open window anyway...", flush=True)
 
     class DesktopAPI:
-        def save_file(self, filename, content):
+        def save_file(self, filename, content, is_base64=False):
+            import base64
             import webview
 
             window = webview.active_window()
@@ -105,11 +106,19 @@ def main():
             if window is None:
                 return {'success': False, 'message': 'Application window is unavailable.'}
 
+            lower_name = (filename or '').lower()
+            if lower_name.endswith('.xlsx'):
+                file_types = ('Excel Workbook (*.xlsx)', 'All files (*.*)')
+            elif lower_name.endswith('.html'):
+                file_types = ('HTML Report (*.html)', 'All files (*.*)')
+            else:
+                file_types = ('CSV files (*.csv)', 'All files (*.*)')
+
             try:
                 result = window.create_file_dialog(
                     webview.FileDialog.SAVE,
                     save_filename=filename,
-                    file_types=('CSV files (*.csv)', 'All files (*.*)')
+                    file_types=file_types
                 )
 
                 if not result:
@@ -117,8 +126,13 @@ def main():
 
                 filepath = result[0] if isinstance(result, (tuple, list)) else result
 
-                with open(filepath, 'w', encoding='utf-8-sig', newline='') as file:
-                    file.write(content)
+                if is_base64:
+                    raw_bytes = base64.b64decode(content)
+                    with open(filepath, 'wb') as file:
+                        file.write(raw_bytes)
+                else:
+                    with open(filepath, 'w', encoding='utf-8-sig', newline='') as file:
+                        file.write(content)
 
                 return {
                     'success': True,

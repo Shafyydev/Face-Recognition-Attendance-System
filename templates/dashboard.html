@@ -64,15 +64,15 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
             margin-bottom: 20px;
-            padding: 10px 16px;
+            padding: 10px 14px;
             background: var(--card);
             border: 1px solid var(--line);
             border-radius: 16px;
             backdrop-filter: blur(18px);
             box-shadow: 0 14px 40px rgba(0, 0, 0, 0.4);
-            flex-wrap: nowrap;
+            flex-wrap: wrap;
         }
 
         .header-left {
@@ -125,7 +125,7 @@
         .clock-block {
             font-family: 'JetBrains Mono', monospace;
             text-align: center;
-            padding: 0 16px;
+            padding: 0 12px;
             border-left: 1px solid rgba(255, 255, 255, 0.08);
             border-right: 1px solid rgba(255, 255, 255, 0.08);
             flex-shrink: 0;
@@ -157,8 +157,8 @@
             display: flex;
             align-items: center;
             gap: 6px;
-            flex-wrap: nowrap;
-            flex-shrink: 0;
+            flex-wrap: wrap;
+            justify-content: flex-end;
         }
 
         .live-badge {
@@ -204,7 +204,7 @@
             font-size: 10.5px;
             color: var(--muted);
             background: rgba(255, 255, 255, 0.04);
-            padding: 0 10px;
+            padding: 0 8px;
             border-radius: 9px;
             border: 1px solid rgba(255, 255, 255, 0.06);
             font-family: 'JetBrains Mono', monospace;
@@ -244,13 +244,33 @@
             border: 1px solid rgba(197, 3, 55, 0.28);
         }
         .btn-danger:hover { background: rgba(197, 3, 55, 0.24); }
+        .btn-students {
+            background: rgba(59, 130, 246, 0.16);
+            color: #93c5fd;
+            border: 1px solid rgba(59, 130, 246, 0.34);
+        }
+        .btn-students:hover {
+            background: rgba(59, 130, 246, 0.26);
+            color: #dbeafe;
+            transform: translateY(-1px);
+        }
+        .btn-analytics {
+            background: rgba(245, 158, 11, 0.15);
+            color: #fcd34d;
+            border: 1px solid rgba(245, 158, 11, 0.35);
+        }
+        .btn-analytics:hover {
+            background: rgba(245, 158, 11, 0.25);
+            color: #fef3c7;
+            transform: translateY(-1px);
+        }
 
-        /* ALL 4 HEADER BUTTONS HAVE THE EXACT SAME SIZE */
+        /* HEADER BUTTONS FIT CLEANLY INSIDE THE TOP BAR */
         .header-right .btn,
         .header-right .date-picker-btn {
-            width: 120px;
+            width: auto;
             height: 36px;
-            padding: 0 6px;
+            padding: 0 11px;
             box-sizing: border-box;
             border-radius: 9px;
             font-size: 11.5px;
@@ -265,10 +285,10 @@
             align-items: center;
             justify-content: center;
             gap: 5px;
-            width: 120px;
+            width: auto;
             height: 36px;
             background: rgba(197, 3, 55, 0.08);
-            padding: 0 6px;
+            padding: 0 11px;
             border-radius: 9px;
             border: 1px solid rgba(197, 3, 55, 0.28);
             color: #fff;
@@ -464,6 +484,7 @@
         }
         .stat-icon.green { background: rgba(34,197,94,0.14); color: #4ade80; }
         .stat-icon.amber { background: rgba(245,158,11,0.14); color: #fbbf24; }
+        .stat-icon.red { background: rgba(239,68,68,0.16); color: #f87171; }
         .stat-label { font-size: 13px; color: var(--muted); font-weight: 500; }
         .stat-number {
             font-size: 34px;
@@ -1865,6 +1886,408 @@
     }
 }
 
+/* ============================================================================
+   Analytics Modal
+   ============================================================================ */
+.analytics-modal {
+    position: fixed !important;
+    left: 50% !important;
+    top: 50% !important;
+    transform: translate(-50%, -50%) scale(0.995) !important;
+    width: min(1320px, calc(100vw - 32px)) !important;
+    max-height: calc(100vh - 56px) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+    border: 1.5px solid #C50337 !important;
+    border-radius: 16px !important;
+    background:
+        radial-gradient(circle at 50% 0%, rgba(197, 3, 55, 0.08), transparent 45%),
+        #080e17 !important;
+    box-shadow: 0 28px 80px rgba(0, 0, 0, 0.65), 0 0 35px rgba(197, 3, 55, 0.1) !important;
+    transition: transform 0.18s ease !important;
+}
+
+.student-manager-backdrop.show .analytics-modal {
+    transform: translate(-50%, -50%) scale(1) !important;
+}
+
+.analytics-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0 28px 16px;
+}
+
+.analytics-toolbar-left,
+.analytics-toolbar-right {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.analytics-tabs {
+    display: inline-flex;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    padding: 3px;
+    gap: 3px;
+}
+
+.analytics-tab-btn {
+    border: none;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.68);
+    padding: 7px 14px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.analytics-tab-btn:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.analytics-tab-btn.active {
+    background: #C50337;
+    color: #fff;
+    box-shadow: 0 2px 10px rgba(197, 3, 55, 0.35);
+}
+
+.analytics-nav {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    padding: 4px 8px;
+}
+
+.analytics-nav-btn {
+    border: none;
+    background: rgba(255, 255, 255, 0.06);
+    color: #e2e8f0;
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.analytics-nav-btn:hover {
+    background: rgba(197, 3, 55, 0.35);
+    color: #fff;
+}
+
+.analytics-period-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #f8fafc;
+    min-width: 145px;
+    text-align: center;
+    padding: 0 6px;
+}
+
+.analytics-dept-select {
+    background: #0f172a;
+    color: #f1f5f9;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 9px;
+    padding: 8px 12px;
+    font-size: 13px;
+    outline: none;
+}
+
+.analytics-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0 28px 26px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.analytics-kpis {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.analytics-kpi {
+    background: rgba(15, 23, 42, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.analytics-kpi-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #94a3b8;
+    font-weight: 600;
+}
+
+.analytics-kpi-val {
+    font-size: 24px;
+    font-weight: 800;
+    color: #f8fafc;
+    line-height: 1.15;
+}
+
+.analytics-kpi-sub {
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+.analytics-card {
+    background: rgba(15, 23, 42, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    padding: 16px 18px;
+}
+
+.analytics-card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.analytics-card-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #f8fafc;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.analytics-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    font-size: 12px;
+    color: #cbd5e1;
+}
+
+.analytics-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.analytics-swatch {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    display: inline-block;
+}
+
+.analytics-chart-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.analytics-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.analytics-dept-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.analytics-dept-row {
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 10px;
+    padding: 10px 12px;
+}
+
+.analytics-dept-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    font-weight: 600;
+    color: #f1f5f9;
+    margin-bottom: 6px;
+}
+
+.analytics-bar-track {
+    width: 100%;
+    height: 7px;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 6px;
+}
+
+.analytics-bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #10b981, #34d399);
+    transition: width 0.25s ease;
+}
+
+.analytics-bar-fill.warn {
+    background: linear-gradient(90deg, #f59e0b, #fbbf24);
+}
+
+.analytics-bar-fill.low {
+    background: linear-gradient(90deg, #ef4444, #C50337);
+}
+
+.analytics-dept-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 11px;
+    color: #94a3b8;
+}
+
+.analytics-table-scroll {
+    max-height: 260px;
+    overflow-y: auto;
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 10px;
+}
+
+.analytics-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+}
+
+.analytics-table th {
+    position: sticky;
+    top: 0;
+    background: #0f172a;
+    color: #94a3b8;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    text-align: left;
+    padding: 9px 10px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.analytics-table td {
+    padding: 8px 10px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    color: #e2e8f0;
+}
+
+.analytics-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.analytics-badge.ok {
+    background: rgba(16, 185, 129, 0.16);
+    color: #34d399;
+}
+
+.analytics-badge.low {
+    background: rgba(239, 68, 68, 0.18);
+    color: #fca5a5;
+    border: 1px solid rgba(239, 68, 68, 0.35);
+}
+
+.analytics-badge.neutral {
+    background: rgba(148, 163, 184, 0.15);
+    color: #cbd5e1;
+}
+
+.analytics-empty {
+    padding: 22px 12px;
+    text-align: center;
+    color: #94a3b8;
+    font-size: 13px;
+}
+
+.analytics-export-wrap {
+    position: relative;
+    display: inline-flex;
+}
+
+.analytics-export-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    min-width: 245px;
+    background: #0f172a;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 12px;
+    padding: 6px;
+    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55);
+    display: none;
+    flex-direction: column;
+    gap: 3px;
+    z-index: 20;
+}
+
+.analytics-export-menu.show {
+    display: flex;
+}
+
+.analytics-export-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    text-align: left;
+    border: none;
+    background: transparent;
+    color: #f1f5f9;
+    padding: 9px 11px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.analytics-export-item:hover {
+    background: rgba(197, 3, 55, 0.18);
+}
+
+.analytics-export-item small {
+    display: block;
+    color: #94a3b8;
+    font-size: 10.5px;
+}
+
+@media (max-width: 960px) {
+    .analytics-kpis {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .analytics-grid-2 {
+        grid-template-columns: 1fr;
+    }
+}
+
 </style>
 
 <style id="final-already-present-popup-style">
@@ -2650,7 +3073,8 @@
                         style="position:absolute;opacity:0;pointer-events:none;width:0;height:0;" />
                 </div>
                 <button class="btn btn-primary" onclick="window.location.href='/register'"><i class="fas fa-user-plus"></i> Register Student</button>
-                <button class="btn btn-secondary" onclick="openStudentsManager()"><i class="fas fa-users"></i> Students</button>
+                <button class="btn btn-students" onclick="openStudentsManager()"><i class="fas fa-users"></i> Students</button>
+                <button class="btn btn-analytics" onclick="openAnalyticsModal()"><i class="fas fa-chart-line"></i> Analytics</button>
                 <button class="btn btn-danger" onclick="askClear()"><i class="fas fa-trash"></i> Clear</button>
             </div>
         </header>
@@ -2696,7 +3120,7 @@
             </div>
             <div class="stat-card">
                 <div class="stat-top">
-                    <span class="stat-icon amber"><i class="fas fa-user-slash"></i></span>
+                    <span class="stat-icon red"><i class="fas fa-user-slash"></i></span>
                     <span class="stat-label">Absent today</span>
                 </div>
                 <div class="stat-number" id="absent">0</div>
@@ -3161,6 +3585,200 @@
 
             </table>
 
+        </div>
+
+    </div>
+</div>
+<div class="student-manager-backdrop" id="analytics-modal" onclick="if (event.target === this) closeAnalyticsModal()">
+    <div class="analytics-modal">
+
+        <button
+            class="student-manager-close"
+            type="button"
+            aria-label="Close"
+            onclick="closeAnalyticsModal()"
+        >&times;</button>
+
+        <div class="student-manager-header">
+            <div class="student-manager-title">
+                <h2>
+                    <i class="fas fa-chart-line"></i>
+                    Attendance Analytics
+                </h2>
+                <p id="analytics-subtitle">Overall attendance performance, Late vs On-Time trends &amp; department insights</p>
+            </div>
+        </div>
+
+        <div class="analytics-toolbar">
+            <div class="analytics-toolbar-left">
+                <div class="analytics-tabs" role="tablist" aria-label="Analytics Period">
+                    <button type="button" class="analytics-tab-btn active" data-period="week" onclick="setAnalyticsPeriod('week')">Week</button>
+                    <button type="button" class="analytics-tab-btn" data-period="month" onclick="setAnalyticsPeriod('month')">Month</button>
+                    <button type="button" class="analytics-tab-btn" data-period="year" onclick="setAnalyticsPeriod('year')">Year</button>
+                </div>
+
+                <div class="analytics-nav">
+                    <button type="button" class="analytics-nav-btn" title="Previous" onclick="shiftAnalyticsPeriod(-1)">
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                    <span class="analytics-period-label" id="analytics-period-label">--</span>
+                    <button type="button" class="analytics-nav-btn" title="Next" onclick="shiftAnalyticsPeriod(1)">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                    <button type="button" class="btn btn-secondary" style="padding:5px 10px;font-size:12px;" onclick="jumpAnalyticsCurrent()">Current</button>
+                </div>
+            </div>
+
+            <div class="analytics-toolbar-right">
+                <select id="analytics-dept-filter" class="analytics-dept-select" onchange="loadAnalytics()">
+                    <option value="all">All Departments</option>
+                </select>
+                <div class="analytics-export-wrap" id="analytics-export-wrap">
+                    <button type="button" class="btn btn-success" onclick="toggleAnalyticsExportMenu(event)">
+                        <i class="fas fa-download"></i>
+                        Export Report
+                        <i class="fas fa-chevron-down" style="font-size:10px;margin-left:2px;"></i>
+                    </button>
+                    <div class="analytics-export-menu" id="analytics-export-menu">
+                        <button type="button" class="analytics-export-item" onclick="exportAnalyticsReport('xlsx')">
+                            <i class="fas fa-file-excel" style="color:#34d399;font-size:15px;"></i>
+                            <div><strong>Excel Workbook (.xlsx)</strong><small>Clean formatted multi-sheet tables</small></div>
+                        </button>
+                        <button type="button" class="analytics-export-item" onclick="exportAnalyticsReport('print')">
+                            <i class="fas fa-print" style="color:#fbbf24;font-size:15px;"></i>
+                            <div><strong>Print / Save as PDF</strong><small>Visual executive report with charts</small></div>
+                        </button>
+                        <button type="button" class="analytics-export-item" onclick="exportAnalyticsReport('html')">
+                            <i class="fas fa-file-code" style="color:#38bdf8;font-size:15px;"></i>
+                            <div><strong>Visual HTML Report (.html)</strong><small>Shareable offline report with charts</small></div>
+                        </button>
+                        <button type="button" class="analytics-export-item" onclick="exportAnalyticsReport('csv')">
+                            <i class="fas fa-file-csv" style="color:#cbd5e1;font-size:15px;"></i>
+                            <div><strong>CSV Data (.csv)</strong><small>Clean tabular student summary</small></div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="analytics-body" id="analytics-body">
+            <div class="analytics-kpis">
+                <div class="analytics-kpi">
+                    <span class="analytics-kpi-label">Overall Attendance</span>
+                    <span class="analytics-kpi-val" id="an-kpi-rate">--%</span>
+                    <span class="analytics-kpi-sub" id="an-kpi-rate-sub">Loading...</span>
+                </div>
+                <div class="analytics-kpi">
+                    <span class="analytics-kpi-label">On-Time Arrivals</span>
+                    <span class="analytics-kpi-val" style="color:#34d399;" id="an-kpi-ontime">--</span>
+                    <span class="analytics-kpi-sub" id="an-kpi-ontime-sub">--% of present</span>
+                </div>
+                <div class="analytics-kpi">
+                    <span class="analytics-kpi-label">Late Arrivals</span>
+                    <span class="analytics-kpi-val" style="color:#fbbf24;" id="an-kpi-late">--</span>
+                    <span class="analytics-kpi-sub" id="an-kpi-late-sub">--% of present</span>
+                </div>
+                <div class="analytics-kpi">
+                    <span class="analytics-kpi-label">Low Attendance (&lt; 75%)</span>
+                    <span class="analytics-kpi-val" style="color:#f87171;" id="an-kpi-low">--</span>
+                    <span class="analytics-kpi-sub" id="an-kpi-low-sub">0 absent marks</span>
+                </div>
+            </div>
+
+            <div class="analytics-card">
+                <div class="analytics-card-head">
+                    <div class="analytics-card-title">
+                        <i class="fas fa-chart-bar" style="color:#C50337;"></i>
+                        Late vs On-Time Trends &amp; Attendance %
+                    </div>
+                    <div class="analytics-legend">
+                        <span class="analytics-legend-item"><span class="analytics-swatch" style="background:#10b981;"></span>On-Time</span>
+                        <span class="analytics-legend-item"><span class="analytics-swatch" style="background:#f59e0b;"></span>Late</span>
+                        <span class="analytics-legend-item"><span class="analytics-swatch" style="background:#ef4444;"></span>Absent</span>
+                        <span class="analytics-legend-item"><span class="analytics-swatch" style="background:#f8fafc;border-radius:99px;"></span>Attendance %</span>
+                    </div>
+                </div>
+                <div class="analytics-chart-wrap" id="analytics-trend-chart">
+                    <div class="analytics-empty">Loading trend chart...</div>
+                </div>
+            </div>
+
+            <div class="analytics-grid-2">
+                <div class="analytics-card">
+                    <div class="analytics-card-head">
+                        <div class="analytics-card-title">
+                            <i class="fas fa-building" style="color:#38bdf8;"></i>
+                            Department-Wise Performance
+                        </div>
+                    </div>
+                    <div class="analytics-dept-list" id="analytics-dept-list">
+                        <div class="analytics-empty">Loading departments...</div>
+                    </div>
+                </div>
+
+                <div class="analytics-card">
+                    <div class="analytics-card-head">
+                        <div class="analytics-card-title">
+                            <i class="fas fa-triangle-exclamation" style="color:#f87171;"></i>
+                            Low Attendance Students (&lt; 75%)
+                        </div>
+                    </div>
+                    <div class="analytics-table-scroll">
+                        <table class="analytics-table">
+                            <thead>
+                                <tr>
+                                    <th>Student</th>
+                                    <th>Dept / Yr</th>
+                                    <th>On-Time / Late / Abs</th>
+                                    <th>Rate</th>
+                                </tr>
+                            </thead>
+                            <tbody id="analytics-low-body">
+                                <tr><td colspan="4" class="analytics-empty">Loading...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="analytics-card">
+                <div class="analytics-card-head">
+                    <div class="analytics-card-title">
+                        <i class="fas fa-list-check" style="color:#34d399;"></i>
+                        All Students Performance Summary
+                    </div>
+                    <div class="student-manager-search" style="max-width:280px;margin:0;">
+                        <i class="fas fa-search"></i>
+                        <input
+                            type="text"
+                            id="analytics-student-search"
+                            placeholder="Search student ID or name..."
+                            autocomplete="off"
+                            oninput="filterAnalyticsStudents()"
+                        >
+                    </div>
+                </div>
+                <div class="analytics-table-scroll">
+                    <table class="analytics-table">
+                        <thead>
+                            <tr>
+                                <th>Student ID</th>
+                                <th>Name</th>
+                                <th>Department</th>
+                                <th>Year</th>
+                                <th>On-Time</th>
+                                <th>Late</th>
+                                <th>Absent</th>
+                                <th>Days</th>
+                                <th>Rate</th>
+                            </tr>
+                        </thead>
+                        <tbody id="analytics-students-body">
+                            <tr><td colspan="9" class="analytics-empty">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
         </div>
 
     </div>
@@ -4220,12 +4838,15 @@ async function checkRecognitionStatus() {
     const studentManager = document.getElementById(
         'student-manager-modal'
     );
+    const analyticsModal = document.getElementById(
+        'analytics-modal'
+    );
 
     // The Already Present popup belongs only to the
-    // main dashboard. Never show it over the Students page.
+    // main dashboard. Never show it over the Students or Analytics modals.
     if (
-        studentManager &&
-        studentManager.classList.contains('show')
+        (studentManager && studentManager.classList.contains('show')) ||
+        (analyticsModal && analyticsModal.classList.contains('show'))
     ) {
         resetAlreadyPresentTracking();
         return;
@@ -5269,6 +5890,415 @@ function printStudentsReport() {
         if (!dismissed) dismiss();
     }, 3500);
 })();
+
+// ============================================================================
+// Attendance Analytics Modal
+// ============================================================================
+let analyticsState = {
+    period: 'week',
+    date: null,
+    data: null,
+};
+
+function openAnalyticsModal() {
+    const modal = document.getElementById('analytics-modal');
+    if (!modal) return;
+    if (!analyticsState.date) {
+        analyticsState.date = (dateFilter && dateFilter.value)
+            ? dateFilter.value
+            : new Date().toLocaleDateString('en-CA');
+    }
+    modal.classList.add('show');
+    loadAnalytics();
+}
+
+function closeAnalyticsModal() {
+    const modal = document.getElementById('analytics-modal');
+    if (modal) modal.classList.remove('show');
+}
+
+function setAnalyticsPeriod(period) {
+    analyticsState.period = period;
+    document.querySelectorAll('.analytics-tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.period === period);
+    });
+    loadAnalytics();
+}
+
+function shiftAnalyticsPeriod(direction) {
+    if (!analyticsState.data) return;
+    analyticsState.date = direction < 0
+        ? analyticsState.data.prev_date
+        : analyticsState.data.next_date;
+    loadAnalytics();
+}
+
+function jumpAnalyticsCurrent() {
+    analyticsState.date = new Date().toLocaleDateString('en-CA');
+    loadAnalytics();
+}
+
+async function loadAnalytics() {
+    const deptSelect = document.getElementById('analytics-dept-filter');
+    const dept = deptSelect ? deptSelect.value : 'all';
+    const refDate = analyticsState.date || new Date().toLocaleDateString('en-CA');
+
+    const params = new URLSearchParams({
+        period: analyticsState.period,
+        date: refDate,
+        department: dept,
+    });
+
+    try {
+        const res = await fetch('/api/analytics?' + params.toString(), { cache: 'no-store' });
+        if (!res.ok) throw new Error('Failed to load analytics');
+        const data = await res.json();
+        analyticsState.data = data;
+        renderAnalytics(data);
+    } catch (err) {
+        console.error('Analytics load error:', err);
+        toast('Error', 'Could not load analytics report', true);
+    }
+}
+
+function renderAnalytics(data) {
+    const s = data.summary || {};
+    document.getElementById('analytics-period-label').textContent = data.period_label || '--';
+    document.getElementById('analytics-subtitle').textContent =
+        `${data.start_date} to ${data.end_date} • ${s.working_days || 0} working day(s) recorded`;
+
+    // Sync department dropdown options while keeping current selection
+    const deptSelect = document.getElementById('analytics-dept-filter');
+    if (deptSelect && Array.isArray(data.departments)) {
+        const currentVal = data.department || 'all';
+        const opts = ['<option value="all">All Departments</option>'].concat(
+            data.departments.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`)
+        );
+        deptSelect.innerHTML = opts.join('');
+        deptSelect.value = data.departments.includes(currentVal) ? currentVal : 'all';
+    }
+
+    // KPI Cards
+    document.getElementById('an-kpi-rate').textContent = `${s.attendance_rate ?? 0}%`;
+    document.getElementById('an-kpi-rate-sub').textContent =
+        `${s.present ?? 0} present of ${s.total_records ?? 0} marks (${s.working_days ?? 0} days)`;
+
+    document.getElementById('an-kpi-ontime').textContent = s.on_time ?? 0;
+    document.getElementById('an-kpi-ontime-sub').textContent = `${s.on_time_rate ?? 0}% of present arrivals`;
+
+    document.getElementById('an-kpi-late').textContent = s.late ?? 0;
+    document.getElementById('an-kpi-late-sub').textContent = `${s.late_rate ?? 0}% of present arrivals`;
+
+    document.getElementById('an-kpi-low').textContent = s.low_attendance_count ?? 0;
+    document.getElementById('an-kpi-low-sub').textContent = `${s.absent ?? 0} total absent marks`;
+
+    renderAnalyticsTrendChart(data.trend || []);
+    renderAnalyticsDepartments(data.departments_breakdown || []);
+    renderAnalyticsLowAttendance(data.low_attendance_students || []);
+    filterAnalyticsStudents();
+}
+
+function renderAnalyticsTrendChart(trend) {
+    const container = document.getElementById('analytics-trend-chart');
+    if (!container) return;
+
+    const hasAnyData = trend.some(b => (b.total || 0) > 0);
+    if (!trend.length || !hasAnyData) {
+        container.innerHTML = '<div class="analytics-empty">No attendance records found for this period.</div>';
+        return;
+    }
+
+    const n = trend.length;
+    const minSlotWidth = n > 15 ? 28 : 56;
+    const padL = 38;
+    const padR = 38;
+    const padT = 22;
+    const padB = 34;
+    const plotH = 165;
+    const plotW = Math.max(620, n * minSlotWidth);
+    const totalW = plotW + padL + padR;
+    const totalH = plotH + padT + padB;
+
+    const maxTotal = Math.max(1, ...trend.map(b => b.total || 0));
+    const slotW = plotW / n;
+    const barW = Math.max(10, Math.min(34, slotW * 0.56));
+
+    let gridSvg = '';
+    [0, 25, 50, 75, 100].forEach(pct => {
+        const y = padT + plotH - (pct / 100) * plotH;
+        gridSvg += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${padL + plotW}" y2="${y.toFixed(1)}" stroke="rgba(255,255,255,0.07)" stroke-dasharray="${pct === 75 ? '4,4' : '0'}" />`;
+        gridSvg += `<text x="${padL + plotW + 6}" y="${(y + 4).toFixed(1)}" fill="#94a3b8" font-size="10">${pct}%</text>`;
+    });
+
+    let barsSvg = '';
+    const linePoints = [];
+
+    trend.forEach((b, idx) => {
+        const cx = padL + idx * slotW + slotW / 2;
+        const bx = cx - barW / 2;
+        const onTimeH = (b.on_time / maxTotal) * plotH;
+        const lateH = (b.late / maxTotal) * plotH;
+        const absentH = (b.absent / maxTotal) * plotH;
+
+        let curY = padT + plotH;
+        if (b.on_time > 0) {
+            curY -= onTimeH;
+            barsSvg += `<rect x="${bx.toFixed(1)}" y="${curY.toFixed(1)}" width="${barW.toFixed(1)}" height="${onTimeH.toFixed(1)}" rx="2" fill="#10b981"><title>${escapeHtml(b.full_label)} — On-Time: ${b.on_time}, Late: ${b.late}, Absent: ${b.absent} (${b.attendance_rate}%)</title></rect>`;
+        }
+        if (b.late > 0) {
+            curY -= lateH;
+            barsSvg += `<rect x="${bx.toFixed(1)}" y="${curY.toFixed(1)}" width="${barW.toFixed(1)}" height="${lateH.toFixed(1)}" rx="2" fill="#f59e0b"><title>${escapeHtml(b.full_label)} — On-Time: ${b.on_time}, Late: ${b.late}, Absent: ${b.absent} (${b.attendance_rate}%)</title></rect>`;
+        }
+        if (b.absent > 0) {
+            curY -= absentH;
+            barsSvg += `<rect x="${bx.toFixed(1)}" y="${curY.toFixed(1)}" width="${barW.toFixed(1)}" height="${absentH.toFixed(1)}" rx="2" fill="#ef4444" opacity="0.88"><title>${escapeHtml(b.full_label)} — On-Time: ${b.on_time}, Late: ${b.late}, Absent: ${b.absent} (${b.attendance_rate}%)</title></rect>`;
+        }
+
+        if (b.total > 0) {
+            const py = padT + plotH - (b.attendance_rate / 100) * plotH;
+            linePoints.push({ x: cx, y: py, b });
+        }
+
+        const labelColor = b.is_sunday ? '#64748b' : '#cbd5e1';
+        barsSvg += `<text x="${cx.toFixed(1)}" y="${padT + plotH + 16}" text-anchor="middle" fill="${labelColor}" font-size="10.5">${escapeHtml(b.label)}</text>`;
+    });
+
+    let lineSvg = '';
+    if (linePoints.length > 1) {
+        const pts = linePoints.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+        lineSvg += `<polyline fill="none" stroke="#f8fafc" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="${pts}" />`;
+    }
+    linePoints.forEach(p => {
+        lineSvg += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.6" fill="#C50337" stroke="#f8fafc" stroke-width="1.5"><title>${escapeHtml(p.b.full_label)}: ${p.b.attendance_rate}% (${p.b.on_time} On-Time, ${p.b.late} Late, ${p.b.absent} Absent)</title></circle>`;
+    });
+
+    // Left axis max count labels
+    gridSvg += `<text x="${padL - 6}" y="${padT + 8}" text-anchor="end" fill="#94a3b8" font-size="10">${maxTotal}</text>`;
+    gridSvg += `<text x="${padL - 6}" y="${padT + plotH + 3}" text-anchor="end" fill="#94a3b8" font-size="10">0</text>`;
+
+    container.innerHTML = `<svg viewBox="0 0 ${totalW} ${totalH}" style="width:100%;min-width:${Math.min(totalW, 620)}px;height:225px;display:block;">${gridSvg}${barsSvg}${lineSvg}</svg>`;
+}
+
+function renderAnalyticsDepartments(depts) {
+    const el = document.getElementById('analytics-dept-list');
+    if (!el) return;
+    if (!depts.length) {
+        el.innerHTML = '<div class="analytics-empty">No departments found.</div>';
+        return;
+    }
+
+    el.innerHTML = depts.map(d => {
+        const rate = d.attendance_rate ?? 0;
+        const barClass = d.total === 0 ? '' : (rate < 75 ? 'low' : (rate < 85 ? 'warn' : ''));
+        return `
+            <div class="analytics-dept-row">
+                <div class="analytics-dept-top">
+                    <span>${escapeHtml(d.department)} <span style="color:#94a3b8;font-weight:500;">(${d.student_count} students)</span></span>
+                    <span>${d.total > 0 ? rate + '%' : 'No records'}</span>
+                </div>
+                <div class="analytics-bar-track">
+                    <div class="analytics-bar-fill ${barClass}" style="width:${d.total > 0 ? rate : 0}%;"></div>
+                </div>
+                <div class="analytics-dept-meta">
+                    <span style="color:#34d399;">On-Time: ${d.on_time}</span>
+                    <span style="color:#fbbf24;">Late: ${d.late} (${d.late_rate}%)</span>
+                    <span style="color:#f87171;">Absent: ${d.absent}</span>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+function renderAnalyticsLowAttendance(students) {
+    const tbody = document.getElementById('analytics-low-body');
+    if (!tbody) return;
+    if (!students.length) {
+        tbody.innerHTML = '<tr><td colspan="4" class="analytics-empty" style="color:#34d399;">All students with attendance records are at or above 75%.</td></tr>';
+        return;
+    }
+
+    tbody.innerHTML = students.map(st => `
+        <tr>
+            <td><strong>${escapeHtml(st.name)}</strong><br><span style="color:#94a3b8;font-size:11px;">${escapeHtml(st.student_id)}</span></td>
+            <td>${escapeHtml(st.department)}<br><span style="color:#94a3b8;font-size:11px;">Year ${escapeHtml(st.year)}</span></td>
+            <td><span style="color:#34d399;">${st.on_time}</span> / <span style="color:#fbbf24;">${st.late}</span> / <span style="color:#f87171;">${st.absent}</span></td>
+            <td><span class="analytics-badge low">${st.attendance_rate}%</span></td>
+        </tr>
+    `).join('');
+}
+
+function filterAnalyticsStudents() {
+    const tbody = document.getElementById('analytics-students-body');
+    if (!tbody || !analyticsState.data) return;
+    const q = (document.getElementById('analytics-student-search')?.value || '').trim().toLowerCase();
+    const list = (analyticsState.data.student_standings || []).filter(st =>
+        !q ||
+        st.student_id.toLowerCase().includes(q) ||
+        st.name.toLowerCase().includes(q) ||
+        st.department.toLowerCase().includes(q)
+    );
+
+    if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="9" class="analytics-empty">No matching students.</td></tr>';
+        return;
+    }
+
+    tbody.innerHTML = list.map(st => {
+        const badgeCls = st.total === 0 ? 'neutral' : (st.low_attendance ? 'low' : 'ok');
+        const rateTxt = st.total === 0 ? 'No records' : `${st.attendance_rate}%`;
+        return `
+            <tr>
+                <td>${escapeHtml(st.student_id)}</td>
+                <td><strong>${escapeHtml(st.name)}</strong></td>
+                <td>${escapeHtml(st.department)}</td>
+                <td>${escapeHtml(st.year)}</td>
+                <td style="color:#34d399;">${st.on_time}</td>
+                <td style="color:#fbbf24;">${st.late}</td>
+                <td style="color:#f87171;">${st.absent}</td>
+                <td>${st.total}</td>
+                <td><span class="analytics-badge ${badgeCls}">${rateTxt}</span></td>
+            </tr>
+        `;
+    }).join('');
+}
+
+function toggleAnalyticsExportMenu(event) {
+    if (event) event.stopPropagation();
+    const menu = document.getElementById('analytics-export-menu');
+    if (menu) menu.classList.toggle('show');
+}
+
+document.addEventListener('click', (e) => {
+    const wrap = document.getElementById('analytics-export-wrap');
+    const menu = document.getElementById('analytics-export-menu');
+    if (menu && wrap && !wrap.contains(e.target)) {
+        menu.classList.remove('show');
+    }
+});
+
+function arrayBufferToBase64(buffer) {
+    const bytes = new Uint8Array(buffer);
+    const chunkSize = 0x8000;
+    let binary = '';
+    for (let i = 0; i < bytes.length; i += chunkSize) {
+        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
+    }
+    return btoa(binary);
+}
+
+async function exportAnalyticsReport(format = 'xlsx') {
+    const menu = document.getElementById('analytics-export-menu');
+    if (menu) menu.classList.remove('show');
+
+    const deptSelect = document.getElementById('analytics-dept-filter');
+    const dept = deptSelect ? deptSelect.value : 'all';
+    const refDate = analyticsState.date || new Date().toLocaleDateString('en-CA');
+    const apiFormat = format === 'print' ? 'html' : format;
+    const params = new URLSearchParams({
+        period: analyticsState.period,
+        date: refDate,
+        department: dept,
+        format: apiFormat,
+    });
+    const url = '/api/analytics/export?' + params.toString();
+    const baseName = `attendance_analytics_${analyticsState.period}_${analyticsState.data ? analyticsState.data.start_date : refDate}`;
+    const filename = `${baseName}.${apiFormat}`;
+
+    try {
+        const res = await fetch(url, { cache: 'no-store' });
+        if (!res.ok) throw new Error('Export failed');
+
+        if (format === 'print') {
+            const htmlText = await res.text();
+            const existingFrame = document.getElementById('analytics-print-frame');
+            if (existingFrame) existingFrame.remove();
+
+            const frame = document.createElement('iframe');
+            frame.id = 'analytics-print-frame';
+            frame.style.position = 'fixed';
+            frame.style.right = '0';
+            frame.style.bottom = '0';
+            frame.style.width = '1px';
+            frame.style.height = '1px';
+            frame.style.opacity = '0';
+            frame.style.pointerEvents = 'none';
+            frame.style.border = '0';
+            frame.onload = () => {
+                setTimeout(() => {
+                    try {
+                        frame.contentWindow.focus();
+                        frame.contentWindow.print();
+                    } finally {
+                        setTimeout(() => frame.remove(), 3000);
+                    }
+                }, 150);
+            };
+            frame.srcdoc = htmlText;
+            document.body.appendChild(frame);
+            return;
+        }
+
+        if (format === 'xlsx') {
+            const buf = await res.arrayBuffer();
+            if (window.pywebview && window.pywebview.api && window.pywebview.api.save_file) {
+                const b64 = arrayBufferToBase64(buf);
+                const result = await window.pywebview.api.save_file(filename, b64, true);
+                if (result && result.success) {
+                    toast('Exported ✓', 'Excel report saved', false);
+                } else if (result && !result.cancelled) {
+                    toast('Error', result.message || 'Export failed', true);
+                }
+                return;
+            }
+            const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+            const blobUrl = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = blobUrl;
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            URL.revokeObjectURL(blobUrl);
+            toast('Exported ✓', 'Excel report downloaded', false);
+            return;
+        }
+
+        const text = await res.text();
+        if (window.pywebview && window.pywebview.api && window.pywebview.api.save_file) {
+            const result = await window.pywebview.api.save_file(filename, text, false);
+            if (result && result.success) {
+                toast('Exported ✓', `${format.toUpperCase()} report saved`, false);
+            } else if (result && !result.cancelled) {
+                toast('Error', result.message || 'Export failed', true);
+            }
+            return;
+        }
+
+        const mime = format === 'html' ? 'text/html;charset=utf-8;' : 'text/csv;charset=utf-8;';
+        const blob = new Blob([text], { type: mime });
+        const blobUrl = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = blobUrl;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(blobUrl);
+        toast('Exported ✓', `${format.toUpperCase()} report downloaded`, false);
+    } catch (err) {
+        console.error('Analytics export error:', err);
+        toast('Error', 'Could not export analytics report', true);
+    }
+}
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+        const analyticsModal = document.getElementById('analytics-modal');
+        if (analyticsModal && analyticsModal.classList.contains('show')) {
+            closeAnalyticsModal();
+        }
+    }
+});
 
 </script>
 </body>
