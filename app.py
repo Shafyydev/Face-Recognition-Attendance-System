@@ -18,6 +18,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from flask import Flask, render_template, Response, jsonify, request
 from flask_cors import CORS
+from dotenv import load_dotenv
 from werkzeug.security import generate_password_hash, check_password_hash
 from database.models import get_session, Student, Attendance, ActivityLog, Admin, AdminOverrideLog
 from middleware.rate_limiter import RateLimiter, rate_limit
@@ -111,11 +112,92 @@ def log_activity(event_type, title, detail="", student_id=None, target_date=None
         session.close()
 
 
+_env_sync_lock = threading.Lock()
+_last_env_mtime = None
+
+
+def _get_env_path():
+    """Return the absolute path to .env for both script and frozen exe runs."""
+    if getattr(sys, 'frozen', False):
+        return os.path.join(os.path.dirname(sys.executable), '.env')
+    return os.path.abspath(os.path.join(os.path.dirname(__file__), '.env'))
+
+
+def _is_test_runtime():
+    return ('unittest' in sys.modules) or ('pytest' in sys.modules) or bool(getattr(app, 'testing', False))
+
+
+def _sync_admin_from_env(force=False, load_file=None):
+    """Load .env (outside tests) and sync ADMIN_USERNAME/ADMIN_PASSWORD to the admins table."""
+    global _last_env_mtime
+    env_path = _get_env_path()
+    should_load_file = (not _is_test_runtime()) if load_file is None else bool(load_file)
+
+    with _env_sync_lock:
+        env_exists = os.path.isfile(env_path)
+        mtime = os.path.getmtime(env_path) if env_exists else None
+
+        if not force and should_load_file and _last_env_mtime is not None:
+            current_marker = mtime if env_exists else -1
+            if _last_env_mtime == current_marker:
+                return
+
+        if should_load_file and env_exists:
+            load_dotenv(dotenv_path=env_path, override=True)
+
+        if should_load_file:
+            _last_env_mtime = mtime if env_exists else -1
+
+        admin_user = os.environ.get('ADMIN_USERNAME', '').strip()
+        admin_pass = os.environ.get('ADMIN_PASSWORD', '').strip()
+
+        session = get_session()
+        try:
+            if admin_user and admin_pass:
+                existing = session.query(Admin).filter(Admin.username == admin_user).first()
+                changed = False
+                if existing is None:
+                    session.add(Admin(
+                        username=admin_user,
+                        password_hash=generate_password_hash(admin_pass),
+                        is_active=True,
+                    ))
+                    changed = True
+                    print("[ADMIN] Created admin account from environment.", flush=True)
+                else:
+                    if not existing.is_active or not check_password_hash(existing.password_hash, admin_pass):
+                        existing.password_hash = generate_password_hash(admin_pass)
+                        existing.is_active = True
+                        changed = True
+                        print("[ADMIN] Updated admin credentials from environment.", flush=True)
+
+                other_active = session.query(Admin).filter(
+                    Admin.username != admin_user,
+                    Admin.is_active == True,
+                ).all()
+                for other in other_active:
+                    other.is_active = False
+                    changed = True
+
+                if changed:
+                    session.commit()
+            else:
+                if session.query(Admin).count() == 0:
+                    print("[ADMIN] No admin accounts exist. Set ADMIN_USERNAME and ADMIN_PASSWORD in .env or environment variables.", flush=True)
+        finally:
+            session.close()
+
+
 def _verify_admin_credentials(username, password):
     username = (username or '').strip()
     password = password or ''
     if not username or not password:
         return None
+    if not _is_test_runtime():
+        try:
+            _sync_admin_from_env()
+        except Exception as exc:
+            print(f"[ADMIN] Live env sync notice: {exc}", flush=True)
     session = get_session()
     try:
         admin = session.query(Admin).filter(Admin.username == username, Admin.is_active == True).first()
@@ -132,26 +214,9 @@ def _today_date():
 
 attendance_system = AttendanceMarker()
 
-# Bootstrap admin account from environment (no hardcoded credentials)
+# Bootstrap / sync admin account from .env or environment variables
 try:
-    _admin_user = os.environ.get('ADMIN_USERNAME', '').strip()
-    _admin_pass = os.environ.get('ADMIN_PASSWORD', '').strip()
-    if _admin_user and _admin_pass:
-        _s = get_session()
-        try:
-            if not _s.query(Admin).filter(Admin.username == _admin_user).first():
-                _s.add(Admin(username=_admin_user, password_hash=generate_password_hash(_admin_pass)))
-                _s.commit()
-                print("[ADMIN] Bootstrapped admin account from environment.")
-        finally:
-            _s.close()
-    else:
-        _s = get_session()
-        try:
-            if _s.query(Admin).count() == 0:
-                print("[ADMIN] No admin accounts exist. Set ADMIN_USERNAME and ADMIN_PASSWORD env vars, or run tools/create_admin.py.")
-        finally:
-            _s.close()
+    _sync_admin_from_env(force=True)
 except Exception as _ae:
     print(f"[ADMIN] Bootstrap error: {_ae}", flush=True)
 camera_lock = threading.Lock()
