@@ -65,6 +65,7 @@ build/
 build_test/
 dist/
 dist_test/
+production/
 
 # Runtime/safety
 *.db
