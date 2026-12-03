@@ -2,7 +2,6 @@
 
 **A desktop and web student attendance management system powered by real-time face recognition, automated attendance tracking, multi-provider SMS alerts, and executive analytics reporting.**
 
-[**View Source Code →**](https://github.com/Shafyydev/Face-Recognition-Attendance-System)
 
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
 ![Flask](https://img.shields.io/badge/Flask-3.0-000000?logo=flask&logoColor=white)
