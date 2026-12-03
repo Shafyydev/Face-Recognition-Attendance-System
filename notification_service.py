@@ -7,7 +7,6 @@ late arrival alerts to students and parents without blocking the recognition loo
 import os
 import re
 import sys
-import json
 import socket
 import threading
 from datetime import datetime

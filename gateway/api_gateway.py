@@ -19,7 +19,6 @@ Usage:
 import os
 import time
 import uuid
-import functools
 from flask import request, jsonify, g
 
 

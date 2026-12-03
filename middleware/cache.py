@@ -27,7 +27,7 @@ import time
 import hashlib
 import threading
 import functools
-from flask import request, jsonify, g
+from flask import request, g
 
 
 class CacheEntry:

@@ -12,17 +12,14 @@ Verifies all 6 test scenarios required by the feature specification:
 """
 
 import unittest
-from unittest.mock import patch, MagicMock
-from datetime import datetime, time, timedelta
+from unittest.mock import patch
+from datetime import datetime, time
 
 from database.models import init_db, get_session, Student, Attendance, ActivityLog
-import notification_service
 from notification_service import (
     normalize_indian_mobile,
-    format_attendance_time,
     format_student_message,
     format_parent_message,
-    send_late_alert,
     MockSMSProvider,
 )
 from face_utils.attendance_marker import AttendanceMarker

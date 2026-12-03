@@ -3,12 +3,11 @@ Unit tests for Absentee alerts, scheduler filtering, deduplication, and manual c
 """
 
 import unittest
-from unittest.mock import patch, MagicMock
-from datetime import datetime, time, timedelta
+from unittest.mock import patch
+from datetime import datetime
 
 from database.models import init_db, get_session, Student, Attendance, ActivityLog
-import notification_service
-from notification_service import send_absent_alert, format_parent_absent_message, format_parent_correction_message
+from notification_service import send_absent_alert, format_parent_absent_message
 from app import app
 
 

@@ -13,7 +13,7 @@ Verifies:
 
 import unittest
 from unittest.mock import patch, MagicMock
-from datetime import datetime, time as dt_time, timedelta
+from datetime import datetime
 import numpy as np
 
 from database.models import init_db, get_session, Student, Attendance

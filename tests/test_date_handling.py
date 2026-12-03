@@ -1,6 +1,6 @@
 from app import app
 import unittest
-from unittest.mock import patch, MagicMock
+from unittest.mock import patch
 from datetime import datetime, date, timedelta
 import numpy as np
 from database.models import init_db, get_session, Student, Attendance, ActivityLog

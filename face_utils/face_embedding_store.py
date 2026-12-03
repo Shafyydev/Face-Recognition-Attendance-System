@@ -1,4 +1,4 @@
-﻿import os
+import os
 import sys
 import json
 import numpy as np
@@ -9,7 +9,7 @@ class FaceEmbeddingStore:
     Persistent storage for 128-D face embeddings.
 
     Development storage:
-        D:\codehub\attendance_system\data\face_embeddings
+        data/face_embeddings
 
     Each student gets one JSON file containing:
         - student_id

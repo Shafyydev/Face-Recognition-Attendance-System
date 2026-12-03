@@ -57,8 +57,11 @@ jobs:
           pip install -r requirements.txt
 
       - name: Run unittest suite
+        env:
+          SMS_PROVIDER: mock
+          SMS_ENABLED: "false"
         run: |
-          python -m unittest discover tests
+          python -m unittest discover tests -v
 
   # ---------------------------------------------------------------------------
   # Stage 3: Build Docker Image

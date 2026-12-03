@@ -1,4 +1,4 @@
-﻿class RecognitionDecisionEngine:
+class RecognitionDecisionEngine:
     """
     Multi-frame recognition decision engine.
 

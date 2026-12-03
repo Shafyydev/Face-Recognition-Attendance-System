@@ -10,44 +10,17 @@ venv/
 env/
 ENV/
 
-# Local database and database backups
+# Local database, backups, and runtime logs
 *.db
 *.db-*
+*.db.*
 *.sqlite
 *.sqlite3
-
-# Private/local application data
+attendance.db*
 data/
 backups/
-
-# Build and packaging output
-build/
-build_test/
-dist/
-dist_test/
-installer/
-
-# PyInstaller
-*.manifest
-*.spec.bak
-
-# Logs
 *.log
-
-# IDE / editor files
-.vscode/
-.idea/
-
-# OS files
-.DS_Store
-Thumbs.db
-
-# Temporary files
-*.tmp
-*.temp
-
-# Database backup variants
-*.db.*
+server_startup_error.log
 
 # Environment configuration and secrets
 .env
@@ -60,26 +33,30 @@ Thumbs.db
 htmlcov/
 *.cover
 
-# Build artifacts
+# Build and packaging output
 build/
 build_test/
 dist/
 dist_test/
+installer/
 production/
 
-# Runtime/safety
-*.db
-*.db-*
-*.log
-.env
-attendance.db*
-server_startup_error.log
+# PyInstaller
+*.manifest
+*.spec.bak
 
-# OS/editor junk
+# IDE / editor / agent scratch
+.vscode/
+.idea/
+.kilo/
+
+# OS files
 .DS_Store
 Thumbs.db
 
-.kilo/
+# Temporary files
+*.tmp
+*.temp
 
 # Docker runtime artifacts (config files are tracked)
 *.tar

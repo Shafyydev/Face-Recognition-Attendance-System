@@ -60,17 +60,18 @@ RUN useradd --create-home --shell /bin/bash appuser
 WORKDIR /app
 
 # Copy application code
-COPY app.py launcher.py notification_service.py tts_service.py __init__.py ./
+COPY app.py launcher.py analytics_service.py notification_service.py tts_service.py ./
 COPY database/ database/
 COPY face_utils/ face_utils/
 COPY templates/ templates/
 COPY static/ static/
 COPY middleware/ middleware/
 COPY gateway/ gateway/
+COPY data/models/haarcascade_frontalface_default.xml data/models/haarcascade_frontalface_default.xml
 COPY .env.example .env.example
 
 # Create data directories
-RUN mkdir -p data/known_faces data/embeddings && \
+RUN mkdir -p data/known_faces data/face_embeddings data/models && \
     chown -R appuser:appuser /app
 
 # Switch to non-root user

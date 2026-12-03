@@ -209,10 +209,6 @@ def _verify_admin_credentials(username, password):
         session.close()
 
 
-def _today_date():
-    return datetime.now().date()
-
-
 attendance_system = AttendanceMarker()
 
 # Bootstrap / sync admin account from .env or environment variables

@@ -30,7 +30,7 @@ services:
       # Persist database and face data across container restarts
       - app-data:/app/data
       - ./data/known_faces:/app/data/known_faces
-      - ./data/embeddings:/app/data/embeddings
+      - ./data/face_embeddings:/app/data/face_embeddings
     env_file:
       - .env
     environment:
